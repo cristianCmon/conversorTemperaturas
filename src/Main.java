@@ -27,37 +27,21 @@ public class Main {
         double[] temperaturasCelsius = {0, 10, 20, 30, 40, 50, 100};
         ExecutorService executor = Executors.newFixedThreadPool(2);
 
-        for (int i = 0; i < temperaturasCelsius.length; i++) {
-            Future<Long> future = executor.submit(new ConversionFahrenheit(10));
-            // TODO IMPLEMENTAR
-            try {
-                String respuesta = future.get();
+        System.out.println("\nConversor Celsius - Farenheit\n");
 
-                System.out.println("✅ " + respuesta);
+        for (int i = 0; i < temperaturasCelsius.length; i++) {
+            Future<Double> future = executor.submit(new ConversionFahrenheit(temperaturasCelsius[i]));
+
+            try {
+                Double temperaturaFarenheit = future.get();
+                System.out.println("🌡️ " + temperaturasCelsius[i] + "ºC - " + temperaturaFarenheit + "ºF");
+
             } catch (InterruptedException | ExecutionException e) {
                 System.err.println("❌ Error: " + e.getMessage());
             }
         }
 
-        // TODO REVISAR
         executor.shutdown();
-        esperarCerrar(executor);
     }
 
-
-    private static void esperarCerrar(ExecutorService executor) {
-        executor.shutdown(); // No acepta más tareas
-
-        try {
-            // Esperar hasta 10 segundos a que terminen todas las tareas
-            if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
-                System.err.println("¡El executor no terminó a tiempo!");
-                executor.shutdownNow(); // Forzar cierre
-            }
-        } catch (InterruptedException e) {
-            executor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
-    }
 }
-
